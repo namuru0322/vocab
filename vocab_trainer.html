@@ -92,7 +92,7 @@ h1{font-size:40px;font-weight:700;text-align:center;padding:14px 0 4px;}
 <!-- HOME -->
 <div class="screen active" id="s-home">
   <h1>英単語トレーナー</h1>
-  <p class="subtitle">音声・テキスト両対応　<span style="font-size:12px;color:#aaa;">v8.2</span></p>
+  <p class="subtitle">音声・テキスト両対応　<span style="font-size:12px;color:#aaa;">v8.4</span></p>
   <div id="sync-status" style="text-align:center;font-size:13px;color:#6e6e73;margin-bottom:8px;"></div>
   <div id="sync-diag" style="text-align:center;font-size:11px;color:#aaa;margin:-4px 0 8px;word-break:break-all;"></div>
 
@@ -230,7 +230,10 @@ h1{font-size:40px;font-weight:700;text-align:center;padding:14px 0 4px;}
     <button class="nav-tab" id="wtab-hall" onclick="switchTab('hall')">殿堂</button>
   </div>
   <div class="search">
-    <input type="text" class="input" id="search" placeholder="🔍 検索..." oninput="renderList()">
+    <div style="position:relative;">
+      <input type="text" class="input" id="search" placeholder="🔍 検索..." oninput="renderList()" style="padding-right:48px;">
+      <button id="search-clear" type="button" aria-label="入力を消す" onclick="clearSearch()" style="display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:none;border-radius:50%;background:#d2d2d7;color:#fff;font-size:16px;line-height:32px;padding:0;cursor:pointer;">✕</button>
+    </div>
   </div>
   <!-- 品詞ジャンプバー -->
   <div id="cat-jump-bar" style="display:flex;overflow-x:auto;gap:6px;padding:6px 0 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none;"></div>
@@ -258,7 +261,10 @@ h1{font-size:40px;font-weight:700;text-align:center;padding:14px 0 4px;}
   </div>
   <div class="card" style="margin-top:12px;">
     <div class="label">登録済みか確認</div>
-    <input type="text" class="input" id="check-search" placeholder="🔍 単語または意味で検索..." oninput="renderCheckSearch()">
+    <div style="position:relative;">
+      <input type="text" class="input" id="check-search" placeholder="🔍 単語または意味で検索..." oninput="renderCheckSearch()" style="padding-right:48px;">
+      <button id="check-clear" type="button" aria-label="入力を消す" onclick="clearCheckSearch()" style="display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:none;border-radius:50%;background:#d2d2d7;color:#fff;font-size:16px;line-height:32px;padding:0;cursor:pointer;">✕</button>
+    </div>
     <div id="check-results"></div>
   </div>
 </div>
@@ -561,9 +567,16 @@ function saveKey(){
   // APIキー設定後にDBが空の場合は再読み込み
   if(!db.length) initDB();
 }
+function clearCheckSearch(){
+  const cs=document.getElementById('check-search');
+  if(cs){cs.value='';cs.focus();}
+  renderCheckSearch();
+}
 function renderCheckSearch(){
   const el=document.getElementById('check-results');
   if(!el) return;
+  const clr=document.getElementById('check-clear');
+  if(clr) clr.style.display=document.getElementById('check-search').value?'block':'none';
   const q=document.getElementById('check-search').value.trim().toLowerCase();
   if(!q){el.innerHTML='';return;}
   // 単語一覧の「最新」表示と同じロジック：品詞を問わずid降順（登録が新しい順）でフラット表示
@@ -591,6 +604,8 @@ function go(id){
     if(cs) cs.value='';
     const cr=document.getElementById('check-results');
     if(cr) cr.innerHTML='';
+    const cc=document.getElementById('check-clear');
+    if(cc) cc.style.display='none';
   }
 }
 function startQuiz(mode){
@@ -970,7 +985,14 @@ function renderList(){
     if(el) el.innerHTML='<div class="muted" style="padding:12px;">⚠️ 一覧の表示でエラーが発生しました: '+e.message+'</div>';
   }
 }
+function clearSearch(){
+  const el=document.getElementById('search');
+  if(el){el.value='';el.focus();}
+  renderList();
+}
 function renderListInner(){
+  const clr=document.getElementById('search-clear');
+  if(clr) clr.style.display=document.getElementById('search').value?'block':'none';
   const q=document.getElementById('search').value.trim().toLowerCase();
   const f=db.filter(d=>{
     if(wTab==='learning') return !isHall(d);
